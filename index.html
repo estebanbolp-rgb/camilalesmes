@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarea 2A · Emprendimiento IGCSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.umd.min.js"></script>
+<style>
+  :root {
+    --mint:    #56CFB2;
+    --sky:     #5BACE4;
+    --sun:     #FFD166;
+    --coral:   #FF6B6B;
+    --lilac:   #C9B8FF;
+    --bg:      #F5F9FF;
+    --card:    #FFFFFF;
+    --text:    #2D3A4A;
+    --muted:   #7A8FA6;
+    --radius:  18px;
+    --shadow:  0 6px 24px rgba(90,140,200,.13);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #5BACE4 0%, #C9B8FF 100%);
+    padding: 28px 24px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content:'';
+    position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='4' fill='rgba(255,255,255,.15)'/%3E%3C/svg%3E") repeat;
+  }
+  .header-emoji { font-size: 3rem; display:block; margin-bottom:8px; }
+  header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 800;
+    color: #fff;
+    position:relative;
+    text-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header p {
+    color: rgba(255,255,255,.9);
+    font-size: .95rem;
+    margin-top:6px;
+    position:relative;
+  }
+
+  /* ===== STEPS NAV ===== */
+  .steps-nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 20px 16px 0;
+  }
+  .step-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    border: 2.5px solid transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--muted);
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    transition: all .2s;
+  }
+  .step-btn.active   { background: var(--sky); color:#fff; border-color: var(--sky); }
+  .step-btn.done     { border-color: var(--mint); color: var(--mint); }
+  .step-btn .dot {
+    width:10px; height:10px; border-radius:50%;
+    background: currentColor; opacity:.5;
+  }
+  .step-btn.active .dot, .step-btn.done .dot { opacity:1; }
+
+  /* ===== SECTION CARDS ===== */
+  .section-card {
+    display: none;
+    max-width: 780px;
+    margin: 22px auto 0;
+    padding: 28px 24px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: fadeIn .35s ease;
+  }
+  .section-card.visible { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+
+  .section-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-hint {
+    background: #F0F7FF;
+    border-left: 4px solid var(--sky);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: .9rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.55;
+  }
+  .section-hint strong { color: var(--sky); }
+
+  /* ===== LABELS & INPUTS ===== */
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: .92rem;
+    margin-bottom: 6px;
+    margin-top: 16px;
+    color: var(--text);
+  }
+  label .emoji { margin-right:5px; font-style: normal; }
+  textarea, input[type="text"] {
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    font-size: .95rem;
+    border: 2.5px solid #DDE8F5;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #FAFCFF;
+    color: var(--text);
+    resize: vertical;
+    transition: border-color .2s;
+    outline: none;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--sky);
+    background: #fff;
+  }
+  .char-hint { font-size:.78rem; color:var(--muted); margin-top:4px; }
+
+  /* ===== ACTIVITY TABLE ===== */
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 2.5fr 1.5fr 1.5fr;
+    gap: 8px;
+    font-size: .8rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(90deg, var(--sky), var(--lilac));
+    border-radius: 10px 10px 0 0;
+    padding: 10px 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .activity-row {
+    display: grid;
+    grid-template-columns: 2fr 2.5fr 1.5fr 1.5fr;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--card);
+    border: 1.5px solid #E8F0FB;
+    border-top: none;
+    align-items: start;
+    transition: background .15s;
+  }
+  .activity-row:nth-child(even) { background: #F7FAFF; }
+  .activity-row:last-child { border-radius: 0 0 10px 10px; }
+  .activity-row input {
+    font-size: .86rem;
+    padding: 8px 10px;
+    margin: 0;
+  }
+  .row-num {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row-badge {
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--lilac);
+    color: #5A4ACA;
+    font-weight: 900;
+    font-size: .8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink:0;
+  }
+  .add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    background: none;
+    border: 2.5px dashed var(--sky);
+    border-radius: 10px;
+    padding: 10px 18px;
+    color: var(--sky);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+    transition: background .15s;
+  }
+  .add-row-btn:hover { background: #EBF6FF; }
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ccc;
+    font-size: 1.1rem;
+    padding: 4px;
+    line-height:1;
+    transition: color .15s;
+  }
+  .del-btn:hover { color: var(--coral); }
+
+  /* ===== PROBLEM CARDS ===== */
+  .problem-card {
+    background: #FFF8F0;
+    border: 2px solid #FFD166;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .problem-card h4 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== NAV BUTTONS ===== */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 26px;
+    border-radius: 30px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: .95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sky), var(--lilac));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(91,172,228,.4);
+  }
+  .btn-secondary {
+    background: #EEF3FA;
+    color: var(--sky);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, var(--mint), #3BB59A);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(86,207,178,.4);
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    max-width: 780px;
+    margin: 16px auto 0;
+    padding: 0 24px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #DDE8F5;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), var(--sky));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    font-size: .8rem;
+    color: var(--muted);
+    margin-top: 5px;
+    font-weight:600;
+  }
+
+  /* ===== PREVIEW ===== */
+  .preview-section { margin-top:20px; }
+  .preview-section h3 {
+    font-family:'Baloo 2',cursive;
+    font-size:1.1rem; font-weight:700;
+    margin:18px 0 8px;
+    color: var(--sky);
+  }
+  .preview-text {
+    background:#F7FAFF;
+    border-radius:10px;
+    padding:14px;
+    font-size:.9rem;
+    line-height:1.7;
+    border:1.5px solid #E0ECF8;
+    white-space: pre-wrap;
+    min-height:60px;
+  }
+  .preview-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:.82rem;
+    margin-top:8px;
+  }
+  .preview-table th {
+    background:linear-gradient(90deg,var(--sky),var(--lilac));
+    color:#fff; padding:8px 10px;
+    text-align:left;
+  }
+  .preview-table td { padding:7px 10px; border:1px solid #E0ECF8; }
+  .preview-table tr:nth-child(even) td { background:#F0F7FF; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:#2D3A4A; color:#fff;
+    padding:12px 24px; border-radius:30px;
+    font-weight:700; font-size:.9rem;
+    box-shadow:0 6px 20px rgba(0,0,0,.2);
+    opacity:0; pointer-events:none;
+    transition: opacity .3s;
+    z-index:999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity:1; }
+
+  @media (max-width:600px) {
+    .table-header, .activity-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .table-header span:nth-child(n+3),
+    .activity-row > *:nth-child(n+3) { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-emoji">🚀</span>
+  <h1>Tarea 2A · Emprendimiento IGCSE</h1>
+  <p>¡Completa cada paso a tu ritmo! Puedes pausar y volver cuando quieras 🌟</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+  <div class="progress-label" id="progressLabel">Paso 1 de 5</div>
+</div>
+
+<nav class="steps-nav" id="stepsNav">
+  <button class="step-btn active" onclick="goTo(0)"><span class="dot"></span>1. Mi Negocio</button>
+  <button class="step-btn" onclick="goTo(1)"><span class="dot"></span>2. Introducción</button>
+  <button class="step-btn" onclick="goTo(2)"><span class="dot"></span>3. Actividades</button>
+  <button class="step-btn" onclick="goTo(3)"><span class="dot"></span>4. Problemas</button>
+  <button class="step-btn" onclick="goTo(4)"><span class="dot"></span>5. Conclusión</button>
+</nav>
+
+<!-- ─── PASO 0: Mi Negocio ─── -->
+<div class="section-card visible" id="sec0">
+  <div class="section-title">🏪 Paso 1: Cuéntame sobre tu negocio</div>
+  <div class="section-hint">
+    <strong>¿Qué necesito hacer aquí?</strong><br>
+    Antes de escribir la tarea, cuéntame cómo se llama tu emprendimiento y qué hace.
+    Solo tú puedes ver esto. ¡No hay respuestas incorrectas! 😊
+  </div>
+
+  <label><span class="emoji">✏️</span>¿Cómo se llama tu emprendimiento?</label>
+  <input type="text" id="negocioNombre" placeholder="Ej: Manualidades Luna, Postres Sofía..." oninput="save()">
+
+  <label><span class="emoji">💡</span>¿Qué producto o servicio ofrece?</label>
+  <textarea id="negocioDescripcion" rows="3" placeholder="Ej: Vendo pulseras de macramé hechas a mano. Cada una es única y personalizable..." oninput="save()"></textarea>
+
+  <label><span class="emoji">👥</span>¿A quién le vendes? (tus clientes)</label>
+  <input type="text" id="negocioClientes" placeholder="Ej: Jóvenes entre 14 y 25 años, estudiantes del colegio..." oninput="save()">
+
+  <div class="nav-row">
+    <button class="btn btn-primary" onclick="goTo(1)">Siguiente paso →</button>
+  </div>
+</div>
+
+<!-- ─── PASO 1: Introducción ─── -->
+<div class="section-card" id="sec1">
+  <div class="section-title">📝 Paso 2: Introducción</div>
+  <div class="section-hint">
+    <strong>¿Qué va aquí?</strong><br>
+    La introducción explica de qué trata tu tarea. Responde estas preguntas:<br>
+    • ¿Qué es tu emprendimiento?<br>
+    • ¿Cuál es el objetivo de esta tarea?<br>
+    • ¿Por qué es importante planear las actividades antes de vender?<br>
+    <strong>Mínimo 4–6 oraciones.</strong>
+  </div>
+
+  <label><span class="emoji">📄</span>Escribe tu introducción aquí:</label>
+  <textarea id="intro" rows="7" placeholder="Ej: Mi emprendimiento se llama... y consiste en... El objetivo de esta tarea es identificar todas las actividades necesarias para poner en marcha la venta de mi producto. Es importante planear porque..." oninput="save()"></textarea>
+  <div class="char-hint" id="introCount">0 caracteres escritos</div>
+
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo(0)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Siguiente paso →</button>
+  </div>
+</div>
+
+<!-- ─── PASO 2: Tabla de actividades ─── -->
+<div class="section-card" id="sec2">
+  <div class="section-title">📋 Paso 3: Tabla de Actividades</div>
+  <div class="section-hint">
+    <strong>¿Qué van aquí?</strong><br>
+    Lista todas las cosas que necesitas hacer para poder vender tu producto.
+    Incluye desde conseguir materiales hasta promocionar en redes. <strong>Mínimo 6 actividades.</strong><br><br>
+    📌 Columnas: <strong>Actividad</strong> · <strong>Descripción</strong> · <strong>¿Cuándo?</strong> · <strong>Responsable</strong>
+  </div>
+
+  <div class="table-header">
+    <span>Actividad</span>
+    <span>Descripción / Detalle</span>
+    <span>¿Cuándo?</span>
+    <span>Responsable</span>
+  </div>
+  <div id="activityBody"></div>
+  <button class="add-row-btn" onclick="addRow()">➕ Agregar actividad</button>
+
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Siguiente paso →</button>
+  </div>
+</div>
+
+<!-- ─── PASO 3: Problemas ─── -->
+<div class="section-card" id="sec3">
+  <div class="section-title">⚠️ Paso 4: Dos Problemas y Soluciones</div>
+  <div class="section-hint">
+    <strong>¿Qué van aquí?</strong><br>
+    Piensa en dos cosas que podrían salir mal al ejecutar tu plan.
+    Para cada problema, explica <strong>qué podrías hacer</strong> para resolverlo.
+    ¡Ser honesta sobre los problemas muestra que piensas bien! 🧠
+  </div>
+
+  <div class="problem-card">
+    <h4>⚠️ Problema 1</h4>
+    <label>¿Cuál es el problema?</label>
+    <textarea id="prob1" rows="2" placeholder="Ej: No tengo suficiente dinero para comprar todos los materiales al inicio..." oninput="save()"></textarea>
+    <label>¿Cómo lo solucionarías?</label>
+    <textarea id="sol1" rows="2" placeholder="Ej: Empezaría comprando solo los materiales para 5 pulseras, usar las ganancias para comprar más..." oninput="save()"></textarea>
+  </div>
+
+  <div class="problem-card">
+    <h4>⚠️ Problema 2</h4>
+    <label>¿Cuál es el problema?</label>
+    <textarea id="prob2" rows="2" placeholder="Ej: Puede que no lleguen muchos clientes al principio..." oninput="save()"></textarea>
+    <label>¿Cómo lo solucionarías?</label>
+    <textarea id="sol2" rows="2" placeholder="Ej: Crearía una cuenta de Instagram para mostrar mis productos con fotos bonitas..." oninput="save()"></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Siguiente paso →</button>
+  </div>
+</div>
+
+<!-- ─── PASO 4: Conclusión + Vista previa ─── -->
+<div class="section-card" id="sec4">
+  <div class="section-title">🌟 Paso 5: Conclusión y Vista Previa</div>
+  <div class="section-hint">
+    <strong>¿Qué va aquí?</strong><br>
+    La conclusión resume lo que aprendiste haciendo esta tarea. Responde:<br>
+    • ¿Qué actividades son las más importantes?<br>
+    • ¿Qué aprendiste al pensar en los problemas?<br>
+    • ¿Cómo te ayuda este plan a tener éxito?<br>
+    <strong>Mínimo 3–5 oraciones.</strong>
+  </div>
+
+  <label><span class="emoji">🏁</span>Escribe tu conclusión aquí:</label>
+  <textarea id="conclusion" rows="6" placeholder="Ej: Al realizar esta tarea, pude identificar todas las actividades clave para poner en marcha mi emprendimiento. Aprendí que es esencial planificar con anticipación porque..." oninput="save()"></textarea>
+  <div class="char-hint" id="conclusionCount">0 caracteres escritos</div>
+
+  <div class="preview-section" id="previewArea"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Atrás</button>
+    <button class="btn btn-primary" onclick="showPreview()">👀 Ver vista previa</button>
+    <button class="btn btn-success" onclick="exportDocx()">📥 Descargar .docx</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+let currentStep = 0;
+let activities = [
+  { name:'', desc:'', when:'', who:'' },
+  { name:'', desc:'', when:'', who:'' },
+  { name:'', desc:'', when:'', who:'' },
+];
+
+// ────────────────────────────────────────────────
+// NAV
+// ────────────────────────────────────────────────
+function goTo(n) {
+  document.getElementById('sec'+currentStep).classList.remove('visible');
+  currentStep = n;
+  document.getElementById('sec'+n).classList.add('visible');
+
+  const btns = document.querySelectorAll('.step-btn');
+  btns.forEach((b,i) => {
+    b.classList.remove('active','done');
+    if (i === n) b.classList.add('active');
+    else if (i < n) b.classList.add('done');
+  });
+
+  const pct = Math.round(((n+1)/5)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = 'Paso '+(n+1)+' de 5';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ────────────────────────────────────────────────
+// ACTIVITY TABLE
+// ────────────────────────────────────────────────
+function renderTable() {
+  const body = document.getElementById('activityBody');
+  body.innerHTML = '';
+  activities.forEach((a, i) => {
+    const row = document.createElement('div');
+    row.className = 'activity-row';
+    row.innerHTML = `
+      <div class="row-num">
+        <div class="row-badge">${i+1}</div>
+        <input type="text" value="${esc(a.name)}" placeholder="Actividad..." oninput="setAct(${i},'name',this.value)" />
+      </div>
+      <input type="text" value="${esc(a.desc)}" placeholder="Descripción..." oninput="setAct(${i},'desc',this.value)" />
+      <input type="text" value="${esc(a.when)}" placeholder="Semana 1, Mes 2..." oninput="setAct(${i},'when',this.value)" />
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="text" value="${esc(a.who)}" placeholder="Yo, equipo..." oninput="setAct(${i},'who',this.value)" style="flex:1" />
+        ${activities.length > 1 ? `<button class="del-btn" onclick="delRow(${i})" title="Eliminar fila">✕</button>` : ''}
+      </div>
+    `;
+    body.appendChild(row);
+  });
+}
+
+function setAct(i, key, val) { activities[i][key] = val; save(); }
+function addRow()  { activities.push({name:'',desc:'',when:'',who:''}); renderTable(); save(); }
+function delRow(i) { activities.splice(i,1); renderTable(); save(); }
+function esc(s)    { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ────────────────────────────────────────────────
+// CHAR COUNTERS
+// ────────────────────────────────────────────────
+function updateCounts() {
+  const ic = document.getElementById('intro')?.value.length || 0;
+  const cc = document.getElementById('conclusion')?.value.length || 0;
+  document.getElementById('introCount').textContent = ic + ' caracteres escritos';
+  document.getElementById('conclusionCount').textContent = cc + ' caracteres escritos';
+}
+['intro','conclusion'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateCounts);
+});
+
+// ────────────────────────────────────────────────
+// SAVE (localStorage)
+// ────────────────────────────────────────────────
+function save() {
+  const data = {
+    nombre:      document.getElementById('negocioNombre').value,
+    descripcion: document.getElementById('negocioDescripcion').value,
+    clientes:    document.getElementById('negocioClientes').value,
+    intro:       document.getElementById('intro').value,
+    conclusion:  document.getElementById('conclusion').value,
+    prob1:       document.getElementById('prob1').value,
+    sol1:        document.getElementById('sol1').value,
+    prob2:       document.getElementById('prob2').value,
+    sol2:        document.getElementById('sol2').value,
+    activities,
+  };
+  try { localStorage.setItem('igcse2a', JSON.stringify(data)); } catch(e){}
+  updateCounts();
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('igcse2a');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    document.getElementById('negocioNombre').value      = d.nombre      || '';
+    document.getElementById('negocioDescripcion').value = d.descripcion || '';
+    document.getElementById('negocioClientes').value    = d.clientes    || '';
+    document.getElementById('intro').value              = d.intro       || '';
+    document.getElementById('conclusion').value         = d.conclusion  || '';
+    document.getElementById('prob1').value              = d.prob1       || '';
+    document.getElementById('sol1').value               = d.sol1        || '';
+    document.getElementById('prob2').value              = d.prob2       || '';
+    document.getElementById('sol2').value               = d.sol2        || '';
+    if (d.activities?.length) activities = d.activities;
+    updateCounts();
+  } catch(e){}
+}
+
+// ────────────────────────────────────────────────
+// PREVIEW
+// ────────────────────────────────────────────────
+function showPreview() {
+  const nombre   = document.getElementById('negocioNombre').value || '[Nombre del negocio]';
+  const intro    = document.getElementById('intro').value || '[Sin introducción]';
+  const concl    = document.getElementById('conclusion').value || '[Sin conclusión]';
+  const prob1    = document.getElementById('prob1').value || '[Sin problema 1]';
+  const sol1     = document.getElementById('sol1').value || '[Sin solución 1]';
+  const prob2    = document.getElementById('prob2').value || '[Sin problema 2]';
+  const sol2     = document.getElementById('sol2').value || '[Sin solución 2]';
+
+  let tableHtml = `<table class="preview-table">
+    <thead><tr><th>#</th><th>Actividad</th><th>Descripción</th><th>¿Cuándo?</th><th>Responsable</th></tr></thead><tbody>`;
+  activities.forEach((a,i) => {
+    tableHtml += `<tr><td>${i+1}</td><td>${a.name||'—'}</td><td>${a.desc||'—'}</td><td>${a.when||'—'}</td><td>${a.who||'—'}</td></tr>`;
+  });
+  tableHtml += `</tbody></table>`;
+
+  document.getElementById('previewArea').innerHTML = `
+    <h3>📄 Vista Previa del Documento</h3>
+    <h3>📌 Emprendimiento: ${nombre}</h3>
+
+    <h3>1. Introducción</h3>
+    <div class="preview-text">${intro.replace(/\n/g,'<br>')}</div>
+
+    <h3>2. Tabla de Actividades</h3>
+    ${tableHtml}
+
+    <h3>3. Problemas y Soluciones</h3>
+    <div class="preview-text"><strong>Problema 1:</strong> ${prob1.replace(/\n/g,'<br>')}<br><br><strong>Solución 1:</strong> ${sol1.replace(/\n/g,'<br>')}<br><br><strong>Problema 2:</strong> ${prob2.replace(/\n/g,'<br>')}<br><br><strong>Solución 2:</strong> ${sol2.replace(/\n/g,'<br>')}</div>
+
+    <h3>4. Conclusión</h3>
+    <div class="preview-text">${concl.replace(/\n/g,'<br>')}</div>
+  `;
+  toast('✅ ¡Vista previa lista! Revisa todo antes de descargar.');
+}
+
+// ────────────────────────────────────────────────
+// EXPORT DOCX
+// ────────────────────────────────────────────────
+async function exportDocx() {
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+          HeadingLevel, AlignmentType, BorderStyle, WidthType, ShadingType,
+          VerticalAlign } = docx;
+
+  const nombre   = document.getElementById('negocioNombre').value || 'Mi Emprendimiento';
+  const intro    = document.getElementById('intro').value || '';
+  const concl    = document.getElementById('conclusion').value || '';
+  const prob1    = document.getElementById('prob1').value || '';
+  const sol1     = document.getElementById('sol1').value || '';
+  const prob2    = document.getElementById('prob2').value || '';
+  const sol2     = document.getElementById('sol2').value || '';
+
+  const border = { style: BorderStyle.SINGLE, size: 1, color: "AACCEE" };
+  const borders = { top: border, bottom: border, left: border, right: border };
+  const hdrShade = { fill: "5BACE4", type: ShadingType.CLEAR };
+  const altShade = { fill: "EDF5FF", type: ShadingType.CLEAR };
+  const cellMargins = { top:80, bottom:80, left:120, right:120 };
+
+  // Table header row
+  const tblHeader = new TableRow({
+    children: ['#','Actividad','Descripción / Detalle','¿Cuándo?','Responsable'].map((h,ci) => {
+      const widths=[700,2200,3000,1400,1560];
+      return new TableCell({
+        borders, shading: hdrShade, margins: cellMargins,
+        width: { size: widths[ci], type: WidthType.DXA },
+        verticalAlign: VerticalAlign.CENTER,
+        children: [new Paragraph({
+          children:[new TextRun({ text:h, bold:true, color:'FFFFFF', font:'Arial', size:18 })]
+        })]
+      });
+    })
+  });
+
+  const tblRows = activities.map((a, i) => {
+    const shade = i%2===0 ? undefined : altShade;
+    const vals = [String(i+1), a.name||'', a.desc||'', a.when||'', a.who||''];
+    const widths=[700,2200,3000,1400,1560];
+    return new TableRow({
+      children: vals.map((v,ci) => new TableCell({
+        borders,
+        shading: shade,
+        margins: cellMargins,
+        width: { size: widths[ci], type: WidthType.DXA },
+        children: [new Paragraph({ children:[new TextRun({ text:v, font:'Arial', size:18 })] })]
+      }))
+    });
+  });
+
+  const makeH = (txt, level) => new Paragraph({
+    heading: level,
+    children: [new TextRun({ text: txt, font: 'Arial', size: level===HeadingLevel.HEADING_1?36:28, bold:true, color: level===HeadingLevel.HEADING_1?'2D6FA8':'3A86C7' })]
+  });
+  const makeP = (txt) => txt.split('\n').map(line =>
+    new Paragraph({ children:[new TextRun({ text:line, font:'Arial', size:22 })], spacing:{after:120} })
+  );
+  const spacer = () => new Paragraph({ children:[new TextRun('')], spacing:{after:160} });
+
+  const labelBold = (label, text) => [
+    new Paragraph({ children:[new TextRun({ text: label, bold:true, font:'Arial', size:22, color:'5BACE4' })], spacing:{after:60} }),
+    ...makeP(text),
+    spacer(),
+  ];
+
+  const document = new Document({
+    styles: {
+      default: { document: { run: { font:'Arial', size:22 } } },
+      paragraphStyles: [
+        { id:'Heading1', name:'Heading 1', basedOn:'Normal', next:'Normal', quickFormat:true,
+          run:{ size:36, bold:true, font:'Arial', color:'2D6FA8' },
+          paragraph:{ spacing:{before:400,after:200}, outlineLevel:0 } },
+        { id:'Heading2', name:'Heading 2', basedOn:'Normal', next:'Normal', quickFormat:true,
+          run:{ size:28, bold:true, font:'Arial', color:'3A86C7' },
+          paragraph:{ spacing:{before:280,after:140}, outlineLevel:1 } },
+      ]
+    },
+    sections: [{
+      properties: {
+        page: {
+          size: { width:11906, height:16838 },
+          margin: { top:1440, right:1440, bottom:1440, left:1440 }
+        }
+      },
+      children: [
+        // Title
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: 'Tarea 2A · Emprendimiento IGCSE', bold:true, size:40, font:'Arial', color:'2D6FA8' })]
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 },
+          children: [new TextRun({ text: nombre, size:28, font:'Arial', color:'5BACE4' })]
+        }),
+
+        // Intro
+        makeH('1. Introducción', HeadingLevel.HEADING_1),
+        ...makeP(intro),
+        spacer(),
+
+        // Tabla
+        makeH('2. Tabla de Actividades', HeadingLevel.HEADING_1),
+        new Paragraph({ children:[new TextRun({ text:'A continuación se presentan todas las actividades necesarias para llevar el emprendimiento a la venta:', font:'Arial', size:22 })], spacing:{after:160} }),
+        new Table({
+          width: { size: 8860, type: WidthType.DXA },
+          columnWidths: [700,2200,3000,1400,1560],
+          rows: [tblHeader, ...tblRows]
+        }),
+        spacer(),
+
+        // Problemas
+        makeH('3. Problemas Identificados y Soluciones', HeadingLevel.HEADING_1),
+        makeH('Problema 1', HeadingLevel.HEADING_2),
+        ...labelBold('Descripción del problema:', prob1),
+        ...labelBold('Solución propuesta:', sol1),
+        makeH('Problema 2', HeadingLevel.HEADING_2),
+        ...labelBold('Descripción del problema:', prob2),
+        ...labelBold('Solución propuesta:', sol2),
+        spacer(),
+
+        // Conclusión
+        makeH('4. Conclusión', HeadingLevel.HEADING_1),
+        ...makeP(concl),
+      ]
+    }]
+  });
+
+  try {
+    const buffer = await Packer.toBlob(document);
+    const url = URL.createObjectURL(buffer);
+    const a = document.createElement ? null : null; // trick
+    const link = window.document.createElement('a');
+    link.href = url;
+    const safeName = nombre.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]/g,'').replace(/ /g,'_');
+    link.download = `Tarea2A_${safeName}.docx`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast('🎉 ¡Archivo descargado! Busca "Tarea2A_..." en tus Descargas.');
+  } catch(e) {
+    console.error(e);
+    toast('❌ Hubo un error al generar el archivo. Intenta de nuevo.');
+  }
+}
+
+// ────────────────────────────────────────────────
+// TOAST
+// ────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+load();
+renderTable();
+</script>
+</body>
+</html>
